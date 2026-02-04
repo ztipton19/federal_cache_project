@@ -1,5 +1,10 @@
+import os
+from dotenv import load_dotenv
 from cache_logic import CacheManager
 import db_utils
+
+# Load environment variables from .env file
+load_dotenv()
 
 # ---------------------------------------------------------------
 # List of valid DAP report names
@@ -56,7 +61,7 @@ def main():
     # -----------------------------------------------------------
     # API key
     # -----------------------------------------------------------
-    API_KEY = "39C9uk6jpGTHg2yhjTPfM4L1ZnTZGkJYTB53lf2O"
+    API_KEY = os.environ.get("API_KEY")
 
     # Create the CacheManager
     cache_manager = CacheManager(API_KEY)
