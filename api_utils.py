@@ -1,9 +1,12 @@
 import requests
 import json
+import os
 
 # ================================================================
 # Configuration
 # ================================================================
+CACHE_FOLDER = "cache_files"
+
 def build_api_url(agency_name, report_name, date_str, api_key):
 
     base = "https://api.gsa.gov/analytics/dap"
@@ -42,12 +45,20 @@ def make_api_request(url, api_key):
 def save_json_to_file(data, filename, pretty=True):
 
     try:
-        with open(filename, "w", encoding='utf-8') as file:
+        # Check if cache_files folder exists, create if not
+        if not os.path.exists(CACHE_FOLDER):
+            os.makedirs(CACHE_FOLDER)
+            print(f"Created {CACHE_FOLDER} directory")
+        
+        # Save to cache_files folder
+        filepath = os.path.join(CACHE_FOLDER, filename)
+        
+        with open(filepath, "w", encoding='utf-8') as file:
             if pretty:
                 json.dump(data, file, indent=2, ensure_ascii=False)
             else:
                 json.dump(data, file, ensure_ascii=False)
-        print(f"JSON data saved to {filename}")
+        print(f"JSON data saved to {filepath}")
         return True
 
     except Exception as e:
@@ -63,12 +74,15 @@ def load_json_file(filename):
     Load and parse a JSON file 
     """
     try:
-        with open(filename, "r", encoding="utf-8") as file:
+        # Load from cache_files folder
+        filepath = os.path.join(CACHE_FOLDER, filename)
+        
+        with open(filepath, "r", encoding="utf-8") as file:
             data = json.load(file)
-            print(f"Successfully loaded JSON from {filename}")
+            print(f"Successfully loaded JSON from {filepath}")
             return data
     except FileNotFoundError:
-        print(f"File {filename} not found")
+        print(f"File {filepath} not found")
         return None
     except json.JSONDecodeError as e:
         print(f"Error parsing JSON: {e}")

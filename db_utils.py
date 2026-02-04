@@ -242,3 +242,33 @@ def get_stale_entries(days_old=7):
     finally:
         cursor.close()
         conn.close()
+
+
+# ================================================================
+# Get all cache entries with agency info
+# ================================================================
+def get_all_cache_entries():
+    """
+    Return list of all cache entries with agency information.
+    """
+    conn = create_connection()
+    if conn is None:
+        return []
+        
+    cursor = conn.cursor()
+
+    sql = """
+        SELECT r.request_id, r.agency_id, a.agency_name, r.report_name, 
+               r.report_date, r.cache_filename, r.fetched_at, r.times_accessed
+        FROM requests_cache r
+        JOIN agencies a ON r.agency_id = a.agency_id
+        ORDER BY r.fetched_at DESC;
+    """
+
+    try:
+        cursor.execute(sql)
+        rows = cursor.fetchall()
+        return rows
+    finally:
+        cursor.close()
+        conn.close()
